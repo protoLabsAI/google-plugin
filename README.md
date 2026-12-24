@@ -19,13 +19,13 @@ Pull-mode posture: the agent lists, searches, reads, **drafts**, and does **mail
 - `drive_search(query, max)` · `drive_read(file_id, max_chars)` — read; Docs export as text, Sheets as CSV, Slides as text.
 
 ## Architecture
-`auth.py` is a service-agnostic OAuth-refresh + REST core; one module per service (`gmail.py`, `gcal.py`, `gdrive.py`). Adding Docs/Sheets is a new module + tools on the same core.
+`auth.py` is a service-agnostic OAuth-refresh + REST core; one module per service (`gmail.py`, `gcal.py`, `gdrive.py`, `gdocs.py`, `gpeople.py`). Adding a service such as Sheets is a new module + tools on the same core.
 
 ## Connect (one-click OAuth)
 Set `google.client_id` + `client_secret` in **Settings ▸ Plugins ▸ Google**, open the **Google** panel, hit **Connect Google**, approve on Google's consent screen — done. The plugin runs the authorization-code flow itself (public callback at `/plugins/google/oauth/callback`, gated by a single-use state nonce) and writes the refresh token into the untracked `secrets.yaml`; it takes effect immediately, no restart.
 
 One-time Google Cloud setup (5 minutes):
-1. [console.cloud.google.com](https://console.cloud.google.com) → a project → enable the **Gmail API**, **Google Calendar API** (and **Drive API** if you'll use it).
+1. [console.cloud.google.com](https://console.cloud.google.com) → a project → enable the **Gmail API**, **Google Calendar API**, **Google Drive API**, **Google Docs API** (for `docs_create`) and **People API** (for `contacts_search`).
 2. **OAuth consent screen**: user type **Internal** if you're on Google Workspace (no verification, no token expiry); personal Gmail must use External + add yourself as a test user (note: refresh tokens for External apps in *Testing* status expire after 7 days — publish to production to avoid re-connecting weekly).
 3. **Credentials ▸ Create credentials ▸ OAuth client ID ▸ Web application**, authorized redirect URIs: `http://localhost:7870/plugins/google/oauth/callback` (add `:7871` for the dev instance; the URI must exactly match the origin you open the console on).
 4. Paste the client ID + secret into the plugin settings.
@@ -45,5 +45,3 @@ Host-free — no protoAgent checkout needed:
 ```bash
 pip install -r requirements-dev.txt && pytest -q
 ```
-
-Ported from the `gmail_*` / `calendar_*` tools of protoWorkstacean's Ava agent.
